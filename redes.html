@@ -57,6 +57,9 @@ main{max-width:44rem;margin:0 auto;padding:1.3rem var(--lado) 7rem} main:focus{o
 .btn:hover{background:var(--fucsia2);border-color:var(--fucsia2)}
 .btn.sec2{background:#fff;color:var(--tinta);border-color:var(--borde)} .btn.sec2:hover{background:var(--fondo);border-color:var(--tinta)}
 .btn.listo{background:var(--verde);border-color:var(--verde)}
+.btn.negro{background:var(--tinta);border-color:var(--tinta)} .barra .btn+.btn{margin-top:.6rem}
+.solo{display:inline-block;width:min(11.5rem,60%);border-radius:8px;background:var(--negro)}
+.elegir{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.9rem} .elegir label{position:relative;margin:0;cursor:pointer} .elegir canvas{display:block;width:100%;border-radius:8px;opacity:.35} .elegir input{position:absolute;right:.5rem;top:.5rem;width:2rem;height:2rem;z-index:1} .elegir input{accent-color:var(--verde)} .elegir input:checked+canvas{opacity:1;outline:4px solid var(--verde)} .elegir span{position:absolute;left:0;bottom:0;background:var(--negro);color:#fff;padding:.1rem .6rem;border-radius:0 8px 0 8px}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.chico{width:auto;min-height:2.8rem;padding:.4rem .95rem;font-size:.95rem}
 .btns{display:grid;gap:.6rem;margin-top:1.1rem}
@@ -166,6 +169,8 @@ dialog{border:0;border-radius:16px;padding:1.3rem;width:min(34rem,calc(100% - 1.
   .diseno{display:grid;grid-template-columns:1.1fr 1fr;gap:1.6rem;align-items:start} .lienzo{max-height:62vh} main.angosto.medio{max-width:58rem}
 }
 @media(prefers-reduced-motion:no-preference){.tejido .nuevo{animation:tejer .9s ease-out both}@keyframes tejer{from{transform:scaleY(0)}}}
+/* con dos botones abajo, el aviso y el contenido suben */
+body:has(.barra .btn+.btn) .toast{bottom:10.6rem} body:has(.barra .btn+.btn) main.angosto{padding-bottom:11.5rem}
 
 </style>
 </head>
@@ -417,6 +422,7 @@ const I = {
   hoy:'<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>', publicar:'<path d="M12 5v14M5 12h14"/>', aprender:'<path d="M7 4l13 8-13 8z"/>', mas:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   atras:'<path d="M15 5l-7 7 7 7"/>', sigue:'<path d="M9 5l7 7-7 7"/>', si:'<path d="M4 12.5l5.5 5.5L20 6.5"/>', cruz:'<path d="M6 6l12 12M18 6L6 18"/>', camara:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/>',
   chat:'<path d="M4 4h16v12H10l-6 5z"/>', gente:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4.5a4 4 0 010 7M18.5 14.6c2.300 1 3.500 3 3.500 6.400"/>', libro:'<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>', reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
+  bajar:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   ajuste:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', insta:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>', bolsa:'<path d="M5 8h14l1 13H4zM8.500 8V7a3.500 3.500 0 017 0v1"/>'
 };
 const dib = t => `<svg class="dib" viewBox="0 0 64 64" aria-hidden="true">${{
@@ -464,7 +470,7 @@ const AYUDA = {
   p2:"Tocá el recuadro con la cámara para elegir o sacar fotos. Después completá los datos de abajo y tocá el botón rojo.",
   p3:"Tocá uno de los tres diseños para elegirlo. En Retocar podés aclarar la foto o acercarla. Si querés acomodarla, arrastrala con el dedo.",
   r3:"Así va a quedar tu video. Podés cambiar la frase, la música, el ritmo y el orden. Cuando te guste, tocá el botón rojo para crearlo.",
-  p4:"El texto ya está escrito, pero lo podés cambiar. El botón rojo lo copia y abre la lista de aplicaciones: elegí Instagram y pegá el texto en la descripción.",
+  p4:"El texto ya está escrito, pero lo podés cambiar. El botón rojo lo copia y abre la lista de aplicaciones: elegí Instagram. Donde va la descripción, dejá el dedo apretado y tocá Pegar. El botón negro guarda la foto o el video en el celular.",
   aprender:"Tocá un video para verlo. Cuando lo termines, marcalo como visto. Con uno por semana vas bien.",
   video:"Mirá el video acá mismo. Abajo podés marcarlo como visto y escribir comentarios. Si no entendiste algo, tildá que necesitás ayuda y tus hijos lo van a ver."
 };
@@ -572,7 +578,7 @@ function pasosArriba(){
   return `<ol class="pasos" style="--c:${COLOR[TIPOS[B.tipo].color]}">${l.map(([n, t]) => `<li class="${n <= B.paso ? "ya" : ""}" ${n === B.paso ? 'aria-current="step"' : ""}>${t}</li>`).join("")}</ol>`;
 }
 VISTAS.publicar = arg => {
-  if (B && /^[234]$/.test(arg || "")) return pasosArriba() + [,, pasoCarga, B.medio === "foto" ? pasoDiseno : pasoReel, pasoSubir][B.paso]() + `<p class="centro"><a class="link" href="#hoy">Dejarlo para después</a></p>`;
+  if (B && /^[234]$/.test(arg || "")) return pasosArriba() + [,, pasoCarga, B.medio === "foto" ? pasoDiseno : pasoReel, pasoSubir][B.paso]() + (B.paso === 4 ? "" : `<p class="centro"><a class="link" href="#hoy">Dejarlo para después</a></p>`);
   return `<h1>¿Qué querés mostrar?</h1>${conDatos() ? `<div class="nota ojo"><b>Tenés una publicación empezada</b><p>${TIPOS[B.tipo].t}${B.d.que ? `: ${esc(B.d.que)}` : ""}</p><div class="fila-btn"><a class="btn chico" href="#publicar/${B.paso}">Seguir</a><button class="link" data-a="cancelar-b">Descartarla</button></div></div>` : ""}
     <div class="azulejos">${Object.entries(TIPOS).map(([id, t]) => `<button data-a="empezar" data-tipo="${id}" style="${pinta(t.color)}">${dib(id)}<h3>${t.t}</h3><span>${t.d}</span></button>`).join("")}</div>`;
 };
@@ -587,7 +593,7 @@ function pasoCarga(){
     carga = `<div class="minis dos">${r("antes","Antes")}${r("despues","Después")}</div><p class="sec">Si no sacaste la del antes, poné solo la del después.</p>`;
   } else carga = F.fotos.length ? `<div class="minis">${F.fotos.map((f, i) => mini(f, i, foto ? (i ? "" : "Portada") : `${i + 1}. ${f.video ? "Video" : "Foto"}`)).join("")}${F.fotos.length < max ? sumar("Agregar otra", "multiple") : ""}</div>` : sumar(foto ? "Elegir o sacar fotos" : "Elegir fotos y videos", "multiple", "grande") + `<p class="sec">${foto ? "Podés poner hasta 6. La primera es la portada." : B.tipo === "trabajo" ? "Poné primero la del antes y última la del después. Hasta 10." : "Pueden ser solo fotos, solo videos o las dos cosas. Hasta 10."}</p>`;
   return `<h1>${foto ? "Las fotos y los datos" : "Armemos el video"}</h1>
-    <div class="dos-op" role="group" aria-label="Foto o video"><button data-a="medio" data-v="foto" aria-pressed="${foto}">Con fotos</button><button data-a="medio" data-v="video" aria-pressed="${!foto}">Con video</button></div>
+    <div class="dos-op" role="group" aria-label="Qué querés generar"><button data-a="medio" data-v="foto" aria-pressed="${foto}">Generar imágenes</button><button data-a="medio" data-v="video" aria-pressed="${!foto}">Generar video</button></div>
     <section class="panel">${foto ? `<h2>Tus fotos</h2>${carga}<details><summary>Qué conviene fotografiar</summary>${tomas}</details><button class="link" data-a="tips-foto">Consejos para que salga bien</button>`
       : `<h2>Tus fotos y videos</h2>${carga}<details><summary>Qué conviene grabar</summary><p>Con el celular parado y sin moverlo rápido.</p>${tomas}</details><p><a href="#video/ib1e0dBcRu0">Ver ideas para grabar productos</a></p>`}</section>
     <section class="panel"><h2>Los datos</h2>${campos(B.tipo, B.d)}</section>
@@ -609,21 +615,16 @@ function pasoDiseno(){
       <p class="sec">Podés mover la foto arrastrándola con el dedo.</p><button class="link" data-a="bajar">Guardar solo la imagen en el celular</button></div></div>
     ${barra(`<button class="btn" data-a="seguir-texto">Me gusta, seguir</button>`)}`;
 }
-function pasoSubir(){
-  if (B.hist && conFotos()) return `<h1>Subila a tu historia</h1><section class="panel centro"><canvas id="tapaPost" style="width:11rem;border-radius:8px"></canvas></section>
-    <section class="panel"><h2>Cómo se sube</h2><ol class="orden"><li>Tocá el botón de abajo y elegí Instagram.</li><li>Si te da a elegir, tocá <b>Historia</b>.</li><li>Seguí como hacés siempre.</li></ol><button class="link" data-a="bajar">Guardar la imagen en el celular</button></section>
-    <p class="centro"><button class="link" data-a="${B.enviado ? "mandar" : "publicado"}">${B.enviado ? "Mandarla otra vez" : "Ya la subí por mi cuenta"}</button></p>
-    ${barra(B.enviado ? `<button class="btn listo" data-a="publicado">Ya la subí</button>` : `<button class="btn" data-a="mandar">Mandar a Instagram</button>`)}`;
-  const t = TIPOS[B.tipo], cv = conReel(), cf = conFotos() || cv, las = cv ? "el video" : cf && paginas().length > 1 ? "las fotos" : "la foto";
-  return `<h1>Subilo a Instagram</h1>
-    <section class="panel"><div class="post">${cv ? `<video id="verReel" controls playsinline loop></video>` : cf ? `<canvas id="tapaPost"></canvas>` : ""}<div class="crece"><h2>Tu publicación</h2><p class="sec">${cv ? "El video y el texto ya están listos." : cf ? "La imagen y el texto ya están listos." : "El texto ya está listo."} Si querés, cambiale algo.</p></div></div>
-      <label class="oculto" for="textoB">Texto de la publicación</label><textarea id="textoB" style="min-height:15rem;margin-top:.9rem">${esc(B.texto)}</textarea>
-      ${t.texto.length > 1 ? `<button class="link" data-a="otra">Escribirlo de otra forma</button>` : ""}</section>
-    <section class="panel"><h2>Cómo se sube</h2><ol class="orden">${(cf ? [`Tocá el botón rojo de abajo y elegí Instagram${cv ? ". Si te pregunta, tocá <b>Reel</b>" : ""}.`, ...(cv && cual() === -1 ? ["Ponele música con el ícono de la nota musical."] : []),"Donde va la descripción, mantené el dedo apretado y tocá <b>Pegar</b>.","En Ubicación poné <b>Italó</b>.","Tocá <b>Compartir</b>."]
-      : ["Tocá el botón rojo de abajo para copiar el texto.",`Abrí Instagram, tocá el signo <b>+</b> y elegí ${B.medio === "foto" ? "tu foto" : "Reel y tu video"}.`,"Donde va la descripción, mantené el dedo apretado y tocá <b>Pegar</b>.","En Ubicación poné <b>Italó</b> y tocá <b>Compartir</b>."]).map(x => `<li>${x}</li>`).join("")}</ol>
-      <div class="fila-btn">${cf ? `<button class="link" data-a="copiar-b">Copiar solo el texto</button><button class="link" data-a="bajar">Guardar ${las}</button>` : `<a class="link" href="https://www.instagram.com/" target="_blank" rel="noopener">Abrir Instagram</a>`}<button class="link" data-a="wa-b">Mandar el texto por WhatsApp</button></div></section>
-    ${B.enviado ? `<p class="centro"><button class="link" data-a="mandar">${cf ? "Mandarlo a Instagram otra vez" : "Copiar el texto otra vez"}</button></p>` : `<p class="centro"><button class="link" data-a="publicado">Ya lo publiqué por mi cuenta</button></p>`}
-    ${barra(B.enviado ? `<button class="btn listo" data-a="publicado">Ya lo publiqué</button>` : `<button class="btn" data-a="mandar">${cf ? `Copiar el texto y mandar ${las}` : "Copiar el texto"}</button>`)}`;
+function pasoSubir(){                             // pocas cosas: la vista previa, el texto y dos botones grandes
+  const cv = conReel(), cf = conFotos() || cv, h = B.hist && conFotos(), n = cf && !cv ? paginas().length : 1, las = cv ? "el video" : n > 1 ? "las fotos" : "la foto";
+  const bajar = cf ? `<button class="btn negro" data-a="${n > 1 ? "elegir-fotos" : "bajar"}">${ico(I.bajar)}Descargar ${las}</button>` : "";
+  const extra = B.enviado ? `<button class="link" data-a="mandar">${cf ? "Mandar otra vez" : "Copiar otra vez"}</button>` : B.bajado ? `<button class="link" data-a="publicado">Ya lo publiqué</button>` : "";
+  return `<h1>${h ? "Subila a tu historia" : "Subilo a Instagram"}</h1>
+    ${h ? `<section class="panel centro"><canvas id="tapaPost" style="width:11rem;border-radius:8px"></canvas></section>`
+      : `<section class="panel">${cv ? `<div class="centro"><video id="verReel" class="solo" controls playsinline loop></video></div>` : cf ? `<div class="centro"><canvas id="tapaPost" class="solo"></canvas></div>` : ""}
+      <label for="textoB">El texto</label><textarea id="textoB" style="min-height:13rem">${esc(B.texto)}</textarea></section>`}
+    ${extra ? `<p class="centro">${extra}</p>` : ""}
+    ${barra((B.enviado ? `<button class="btn listo" data-a="publicado">Ya lo publiqué</button>` : `<button class="btn" data-a="mandar">${h ? "Mandar a Instagram" : cf ? `Copiar el texto y mandar ${las}` : "Copiar el texto"}</button>`) + bajar)}`;
 }
 
 /* Aprender */
@@ -936,20 +937,27 @@ DESPUES.publicar = () => {
     u.x = e.clientX; u.y = e.clientY; pedir(); };
   c.onpointerup = c.onpointercancel = () => { if (u) pedir(true); u = null; };
 };
-async function hacerArchivos(){
+/* A veces toBlob queda esperando a que el navegador esté libre: si en 1,2 s no contestó, se convierte de la otra forma */
+const aJpg = c => new Promise(r => {
+  const t = setTimeout(() => { try { const x = atob(c.toDataURL("image/jpeg", .92).split(",")[1]), u = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); r(new Blob([u], { type:"image/jpeg" })); } catch { r(null); } }, 1200);
+  c.toBlob(b => { clearTimeout(t); r(b); }, "image/jpeg", .92);
+});
+async function hacerArchivos(cuales){
   const out = [];
   for (let i = 0; i < paginas().length; i++) {
-    const c = lienzo(1, 1); dibujar(c, 1080, F.dis, i); const b = await new Promise(r => c.toBlob(r, "image/jpeg", .92));
+    if (cuales && !cuales.includes(i)) continue;
+    const c = lienzo(1, 1); dibujar(c, 1080, F.dis, i); const b = await aJpg(c);
     if (!b) throw new Error("No se pudo armar la foto. Probá con menos fotos.");
     out.push(new File([b], `el-coya-${isoDia()}-${uid().slice(-4)}-${i + 1}.jpg`, { type:"image/jpeg" }));
   }
   return out;
 }
-async function sacarFotos(compartir){
-  let fs; try { fs = conReel() ? [F.reel] : await hacerArchivos(); } catch (e) { return aviso(e.message, true); }
-  if (compartir && navigator.canShare?.({ files:fs })) { try { await navigator.share({ files:fs }); return; } catch (e) { if (e.name === "AbortError") return; } }
+async function sacarFotos(compartir, cuales){            // devuelve true si salió; false si lo canceló
+  let fs; try { fs = conReel() ? [F.reel] : await hacerArchivos(cuales); } catch (e) { aviso(e.message, true); return false; }
+  if (compartir && navigator.canShare?.({ files:fs })) { try { await navigator.share({ files:fs }); return true; } catch (e) { if (e.name === "AbortError") return false; } }
   for (const f of fs) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); await new Promise(r => setTimeout(r, 350)); }
   aviso(fs.length > 1 ? `Se guardaron ${fs.length} fotos. Buscalas en la galería o en Descargas.` : conReel() ? "Video guardado. Buscalo en la galería o en Descargas." : "Foto guardada. Buscala en la galería o en Descargas.");
+  return true;
 }
 const falta = () => { if ((B.d.que || "").trim()) return false; aviso("Falta completar el primer dato.", true); $('[data-campo="que"]').focus(); return true; };
 const letras = () => `<div class="opc" role="group" aria-label="Tamaño de la letra">${[[1,"Normal"],[2,"Grande"],[3,"Muy grande"]].map(([n, t]) => `<button data-a="letra" data-v="${n}" aria-pressed="${local.leer("letra", 1) === n}">${t}</button>`).join("")}</div>`;
@@ -960,7 +968,7 @@ const AF = {
     if (!F.fotos.length) { aviso(B.medio === "foto" ? "Primero elegí una foto." : "Primero elegí una foto o un video.", true); return $(".sumar").scrollIntoView({ block:"center" }); }
     if (falta()) return; F.tab = "dis"; F.pag = 0; irPaso(3);
   },
-  "solo-texto"(){ if (falta()) return; F.reel = null; if (B.medio === "video") F.fotos = []; armarTexto(); B.enviado = false; guardaB(); irPaso(4); },
+  "solo-texto"(){ if (falta()) return; F.reel = null; if (B.medio === "video") F.fotos = []; armarTexto(); B.enviado = B.bajado = false; guardaB(); irPaso(4); },
   tab(b){ F.tab = b.dataset.v; refrescar(); },
   ayuda(){ abrir(`<h2>Ayuda</h2><p>${AYUDA[clima] || AYUDA[PADRE[clima]] || AYUDA.hoy}</p><p class="et">Tamaño de la letra</p>${letras()}<div class="btns"><a class="btn sec2" href="https://wa.me/?text=${encodeURIComponent("Hola, necesito una mano con la página de El Coya.")}" target="_blank" rel="noopener">Pedir ayuda por WhatsApp</a><button class="btn" data-a="cerrar">Listo</button></div>`); },
   version(b){ F.dis = b.dataset.v; F.pag = 0; F.act = paginas()[0].includes(F.act) ? F.act : paginas()[0][0]; refrescar(); },
@@ -970,12 +978,17 @@ const AF = {
   "de-cero"(){ deCero(F.fotos[F.act]); pedir(true); },
   forma(b){ F.forma = b.dataset.v; B.hist = F.forma === "hist"; guardaB(); refrescar(); },
   frase(b){ F.frase = +b.dataset.v; F.reel = null; refrescar(); },
-  compartir(){ return sacarFotos(true); }, bajar(){ return sacarFotos(false); },
-  "seguir-texto"(){ if (!B.texto || B.base !== JSON.stringify(B.d)) armarTexto(); B.enviado = false; guardaB(); irPaso(4); },
+  compartir(){ return sacarFotos(true); }, async bajar(b, cuales){ if (await sacarFotos(false, cuales) && B?.paso === 4) { B.bajado = true; guardaB(); refrescar(); } },
+  "elegir-fotos"(){
+    abrir(`<h2>¿Cuáles querés descargar?</h2><p>Tocá una foto para sacarla o ponerla.</p><div class="elegir">${paginas().map((_, i) => `<label><input type="checkbox" value="${i}" checked><canvas data-pag="${i}"></canvas><span>${i + 1}</span></label>`).join("")}</div><div class="btns"><button class="btn negro" data-a="bajar-elegidas">Descargar</button><button class="btn sec2" data-a="cerrar">Cancelar</button></div>`);
+    dlg.querySelectorAll("[data-pag]").forEach(c => dibujar(c, 360, F.dis, +c.dataset.pag));
+  },
+  async "bajar-elegidas"(){ const l = [...dlg.querySelectorAll(".elegir input:checked")].map(x => +x.value); if (!l.length) return aviso("Elegí por lo menos una foto.", true); dlg.close(); await AF.bajar(null, l); },
+  "seguir-texto"(){ if (!B.texto || B.base !== JSON.stringify(B.d)) armarTexto(); B.enviado = B.bajado = false; guardaB(); irPaso(4); },
   async mandar(){
-    if (B.hist && conFotos()) { await sacarFotos(true); B.enviado = true; guardaB(); return refrescar(); }
-    try { await navigator.clipboard.writeText(B.texto); aviso((conFotos() || conReel()) ? "Texto copiado. Elegí Instagram y después pegalo." : "Texto copiado. Ahora abrí Instagram y pegalo."); } catch { if (!conFotos() && !conReel()) await copiar(B.texto); else aviso("El texto no se pudo copiar. Usá “Copiar solo el texto”.", true); }
-    if (conFotos() || conReel()) await sacarFotos(true);
+    if (B.hist && conFotos()) { if (await sacarFotos(true)) { B.enviado = true; guardaB(); refrescar(); } return; }
+    try { await navigator.clipboard.writeText(B.texto); aviso((conFotos() || conReel()) ? "Texto copiado. Elegí Instagram y después pegalo." : "Texto copiado. Ahora abrí Instagram y pegalo."); } catch { if (!conFotos() && !conReel()) await copiar(B.texto); else aviso("El texto no se pudo copiar. Dejá el dedo apretado sobre el texto y tocá Copiar.", true); }
+    if ((conFotos() || conReel()) && !await sacarFotos(true)) return;   // lo canceló: queda todo como estaba
     B.enviado = true; guardaB(); refrescar();
   }
 };
@@ -1377,9 +1390,6 @@ const A = {
   "cancelar-b"(){ abrir(`<h2>¿La descartamos?</h2><p>Se pierden las fotos y los datos que cargaste.</p><div class="btns"><button class="btn" data-a="cancelar-si">Sí, descartar</button><button class="btn sec2" data-a="cerrar">No, dejarla</button></div>`); },
   "cancelar-si"(){ B = null; local.sacar("borrador"); vaciarF(); ruta(); scrollTo(0, 0); },
   medio(b){ B.medio = b.dataset.v; guardaB(); refrescar(); },
-  otra(){ B.ver++; armarTexto(); refrescar(); },
-  "copiar-b"(){ copiar(B.texto); },
-  "wa-b"(){ open("https://wa.me/?text=" + encodeURIComponent(B.texto), "_blank", "noopener"); },
   async publicado(){
     if (await guardar("publicacion", uid(), { tipo:B.tipo, texto:B.texto, fecha:isoDia(), ...(B.hist && B.medio === "foto" ? { historia:true } : {}) })) {
       B = null; local.sacar("borrador"); vaciarF(); location.hash = "hoy"; aviso("Publicado. Sumaste una franja a tu tejido.");
