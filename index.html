@@ -1091,6 +1091,22 @@ nav.bottom-nav .inner{
 .nav-btn.active svg circle,
 .nav-btn.active svg path{ stroke: var(--amber); }
 .nav-link-externo{ text-decoration:none; }
+/* Tienda y Redes son otras páginas: en el celular van arriba, en la compu en la barra lateral */
+.top-links{ display:flex; gap:8px; margin-left:auto; flex-shrink:0; }
+.top-links a{
+  display:flex; align-items:center; gap:6px;
+  min-height:44px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius);
+  background:var(--panel); color:var(--text);
+  font-size:13.5px; font-weight:600; text-decoration:none;
+}
+.top-links a:active{ border-color:var(--amber); }
+.top-links svg{ width:18px; height:18px; color:var(--amber); flex-shrink:0; }
+@media (max-width: 959px){
+  .bottom-nav .nav-link-externo{ display:none; }
+  .bottom-nav .nav-btn span{ font-size:12px; }
+}
+@media (max-width: 480px){ .brand .brand-extra{ display:none; } }
 .sidebar-brand{ display:none; }
 
 /* ---------- pantallas anchas: tablet (640–959px) ---------- */
@@ -1227,8 +1243,17 @@ nav.bottom-nav .inner{
       </svg>
       <div>
         <h1>El Coya</h1>
-        <span>José Duarte · trabajos e inventario</span>
+        <span>José Duarte<i class="brand-extra" style="font-style:normal"> · trabajos e inventario</i></span>
       </div>
+    </div>
+    <div class="top-links">
+      <a href="tienda-stock.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <path d="M3 6h18M16 10a4 4 0 01-8 0"/>
+      </svg>Tienda</a>
+      <a href="redes.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>
+      </svg>Redes</a>
     </div>
   </header>
 
@@ -1586,6 +1611,12 @@ nav.bottom-nav .inner{
         <path d="M3 6h18M16 10a4 4 0 01-8 0"/>
       </svg>
       <span>Tienda</span>
+    </a>
+    <a class="nav-btn nav-link-externo" href="redes.html" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>
+      </svg>
+      <span>Redes</span>
     </a>
   </div>
 </nav>
@@ -3413,7 +3444,8 @@ $("#btnDescargarWord").addEventListener("click", () => {
 });
 
 // ---------- nav inferior ----------
-$$(".nav-btn").forEach((btn) => {
+// (Tienda y Redes son enlaces a otras páginas: no cambian la vista de esta)
+$$(".nav-btn[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {
     $$(".nav-btn").forEach((b) => b.classList.remove("active"));
     $$(".view").forEach((v) => v.classList.remove("active"));
